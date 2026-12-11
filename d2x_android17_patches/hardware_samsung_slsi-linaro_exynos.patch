@@ -1,0 +1,81 @@
+diff --git a/cpboot_v3/BootDumpModap.cpp b/cpboot_v3/BootDumpModap.cpp
+index 478eb28..910a0b8 100644
+--- a/cpboot_v3/BootDumpModap.cpp
++++ b/cpboot_v3/BootDumpModap.cpp
+@@ -14,6 +14,7 @@
+  * limitations under the License.
+  */
+ 
++#include <algorithm>
+ #include "BootDumpModap.h"
+ #include "Srinfo.h"
+ #include "Container.h"
+diff --git a/cpboot_v3/Util.cpp b/cpboot_v3/Util.cpp
+index 115eb4e..7843121 100644
+--- a/cpboot_v3/Util.cpp
++++ b/cpboot_v3/Util.cpp
+@@ -14,6 +14,7 @@
+  * limitations under the License.
+  */
+ 
++#include <algorithm>
+ #include <sys/prctl.h>
+ #include <sys/capability.h>
+ #include <cutils/android_filesystem_config.h>
+diff --git a/enn_driver/ModelConverter.cpp b/enn_driver/ModelConverter.cpp
+index c4fa3a0..c53777f 100644
+--- a/enn_driver/ModelConverter.cpp
++++ b/enn_driver/ModelConverter.cpp
+@@ -16,6 +16,7 @@
+  * @author  minsu.jeon (minsu.jeon@samsung.com)
+  */
+ 
++#include <algorithm>
+ #include <iostream>
+ #include "log.h"
+ #include "Utils.h"               // convertToV1_0, convertToV1_1, android::nn::initVLogMask, logModelToInfo, DRIVER
+diff --git a/enn_saidl_driver/GraphGenManager.cpp b/enn_saidl_driver/GraphGenManager.cpp
+index b8e5a9a..c050d9e 100755
+--- a/enn_saidl_driver/GraphGenManager.cpp
++++ b/enn_saidl_driver/GraphGenManager.cpp
+@@ -16,6 +16,7 @@
+  * @author  nihar.desai/shashank.r/ankit.goel
+  */
+ 
++#include <algorithm>
+ #include <iostream>
+ #include <string>                   // string -> will be deleted when GraphGen API changed
+ #include <fstream>
+diff --git a/enn_saidl_driver/NNAgent.cpp b/enn_saidl_driver/NNAgent.cpp
+index 1e407c6..19a6ac8 100755
+--- a/enn_saidl_driver/NNAgent.cpp
++++ b/enn_saidl_driver/NNAgent.cpp
+@@ -17,6 +17,7 @@
+  */
+ 
+ //#include <android/sync.h>
++#include <algorithm>
+ #include <iostream>
+ #include <fstream>
+ 
+diff --git a/libhdr/srcs/hw/hdrHwDPU.cpp b/libhdr/srcs/hw/hdrHwDPU.cpp
+index e6453ae..c4bb7d0 100644
+--- a/libhdr/srcs/hw/hdrHwDPU.cpp
++++ b/libhdr/srcs/hw/hdrHwDPU.cpp
+@@ -1,3 +1,4 @@
++#include <algorithm>
+ #include "hdrHwInfo.h"
+ #include "hdrHwDPU.h"
+ #include "hdrUtil.h"
+diff --git a/thermal/Thermal.cpp b/thermal/Thermal.cpp
+index 857873f..2b52cfb 100644
+--- a/thermal/Thermal.cpp
++++ b/thermal/Thermal.cpp
+@@ -16,6 +16,7 @@
+ 
+ #define LOG_TAG "android.hardware.thermal@2.0-impl"
+ 
++#include <algorithm>
+ #include <errno.h>
+ #include <math.h>
+ 

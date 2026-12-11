@@ -1,0 +1,25 @@
+diff --git a/libs/ui/Gralloc2.cpp b/libs/ui/Gralloc2.cpp
+index 41306b5..cffc747 100644
+--- a/libs/ui/Gralloc2.cpp
++++ b/libs/ui/Gralloc2.cpp
+@@ -41,6 +41,8 @@ namespace {
+ 
+ static constexpr Error kTransactionError = Error::NO_RESOURCES;
+ 
++#undef ADDNL_GRALLOC_10_USAGE_BITS
++#define ADDNL_GRALLOC_10_USAGE_BITS 0x2000
+ uint64_t getValid10UsageBits() {
+     static const uint64_t valid10UsageBits = []() -> uint64_t {
+         using hardware::graphics::common::V1_0::BufferUsage;
+diff --git a/libs/ui/GraphicBufferMapper.cpp b/libs/ui/GraphicBufferMapper.cpp
+index 37a94bb..ab52e62 100644
+--- a/libs/ui/GraphicBufferMapper.cpp
++++ b/libs/ui/GraphicBufferMapper.cpp
+@@ -53,6 +53,7 @@ using LockResult = GraphicBufferMapper::LockResult;
+ 
+ ANDROID_SINGLETON_STATIC_INSTANCE( GraphicBufferMapper )
+ 
++#define LEGACY_GRALLOC
+ static bool requireMapper4() {
+ #ifdef LEGACY_GRALLOC
+     return false;

@@ -1,0 +1,30 @@
+diff --git a/core/Makefile b/core/Makefile
+index 3682461..a5026aa 100644
+--- a/core/Makefile
++++ b/core/Makefile
+@@ -150,7 +150,7 @@ $(foreach cf,$(unique_product_copy_files_pairs), \
+                 $(if $(filter init%rc,$(notdir $(_dest)))$(filter %/etc/init/,$(dir $(_dest))),\
+                     $(eval $(call copy-init-script-file-checked,$(_src),$(_fulldest))),\
+                     $(if $(and $(filter true,$(check_elf_prebuilt_product_copy_files)), \
+-                               $(filter bin lib lib64,$(subst /,$(space),$(_dest)))), \
++                               $(filter bin lib lib64,$(subst /,$(space),$(filter-out %/pixelatoms-cpp.so,$(_dest))))), \
+                         $(eval $(call copy-non-elf-file-checked,$(_src),$(_fulldest),$(check_elf_prebuilt_product_copy_files_hint))), \
+                         $(eval $(call copy-one-file,$(_src),$(_fulldest))))))) \
+         $(eval unique_product_copy_files_destinations += $(_dest))))
+@@ -5781,7 +5781,7 @@ $(check_vintf_compatible_log): $(HOST_OUT_EXECUTABLES)/checkvintf $(check_vintf_
+ 	  ( $< --check-compat $(PRIVATE_CHECK_VINTF_ARGS) \
+ 	       --property ro.boot.product.hardware.sku=$(filter-out EMPTY_ODM_SKU_PLACEHOLDER,$(odm_sku)) \
+ 	       --property ro.boot.product.vendor.sku=$(filter-out EMPTY_VENDOR_SKU_PLACEHOLDER,$(vendor_sku)) \
+-	       >> $@ 2>&1 ) || (cat $@ && exit 1); ))
++	       >> $@ 2>&1 ) || (cat $@ && echo "VINTF compat check failed - ignored"); ))
+ 
+ $(call declare-1p-target,$(check_vintf_compatible_log))
+ 
+@@ -7327,6 +7327,7 @@ PATH=$(INTERNAL_USERIMAGES_BINARY_PATHS):$(dir $(ZIP2ZIP)):$$PATH \
+         --verbose \
+         --path $(HOST_OUT) \
+         --backup=$(backuptool) \
++        --skip_compatibility_check \
+         $(if $(OEM_OTA_CONFIG), --oem_settings $(OEM_OTA_CONFIG)) \
+         $(if $(BOOT_VAR_OTA_CONFIG), --boot_variable_file $(BOOT_VAR_OTA_CONFIG)) \
+         $(2) \

@@ -1,0 +1,35 @@
+diff --git a/AndroidProducts.mk b/AndroidProducts.mk
+index 503027f..d4cf32d 100644
+--- a/AndroidProducts.mk
++++ b/AndroidProducts.mk
+@@ -15,9 +15,9 @@
+ #
+ 
+ PRODUCT_MAKEFILES := \
+-    $(LOCAL_DIR)/lineage_d2x.mk
++    $(LOCAL_DIR)/custom_d2x.mk
+ 
+ COMMON_LUNCH_CHOICES := \
+-    lineage_d2x-eng \
+-    lineage_d2x-user \
+-    lineage_d2x-userdebug
++    custom_d2x-eng \
++    custom_d2x-user \
++    custom_d2x-userdebug
+diff --git a/custom_d2x.mk b/custom_d2x.mk
+index 958e63d..dedf332 100644
+--- a/custom_d2x.mk
++++ b/custom_d2x.mk
+@@ -37,10 +37,10 @@ TARGET_SCREEN_HEIGHT := 3040
+ TARGET_SCREEN_WIDTH := 1440
+ 
+ ## Inherit some common Lineage stuff
+-$(call inherit-product, vendor/lineage/config/common_full_phone.mk)
++$(call inherit-product, vendor/custom/config/common_full_phone.mk)
+ 
+ ## Device identifier, this must come after all inclusions
+-PRODUCT_NAME := lineage_d2x
++PRODUCT_NAME := custom_d2x
+ PRODUCT_DEVICE := d2x
+ PRODUCT_BRAND := samsung
+ PRODUCT_MODEL := SM-N976B

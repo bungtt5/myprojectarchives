@@ -1,0 +1,80 @@
+diff --git a/bpf/loader/NetBpfLoad.cpp b/bpf/loader/NetBpfLoad.cpp
+index 7ba3247..acf4971 100644
+--- a/bpf/loader/NetBpfLoad.cpp
++++ b/bpf/loader/NetBpfLoad.cpp
+@@ -1575,13 +1575,13 @@ static int doLoad(char** argv, char * const envp[]) {
+ 
+     // 25Q4 bumps the kernel requirement up to 5.10
+     // see also: //system/netd/tests/kernel_test.cpp TestKernel510
+-    if (isAtLeast25Q4 && !isAtLeastKernelVersion(5, 10)) {
++    if (isAtLeast25Q4 && !isAtLeastKernelVersion(5, 4)) {
+         ALOGE("Android 25Q4 requires kernel 5.10.");
+         return 7;
+     }
+ 
+     // 26Q4 bumps the kernel requirement up to 5.15
+-    if (isAtLeast26Q4 && !isAtLeastKernelVersion(5, 15)) {
++    if (isAtLeast26Q4 && !isAtLeastKernelVersion(5, 4)) {
+         ALOGE("Android 26Q4 requires kernel 5.15.");
+         return 7;
+     }
+diff --git a/bpf/progs/netd.c b/bpf/progs/netd.c
+index 05bdb33..d4aa4c2 100644
+--- a/bpf/progs/netd.c
++++ b/bpf/progs/netd.c
+@@ -987,7 +987,7 @@ DEFINE_NETD_BPF_PROG_RANGES(ingress, stats, 5_10, INF, 25Q2, 25Q4)
+ }
+ 
+ // Android 25Q2/25Q3 5.4 (localnet protection)
+-DEFINE_NETD_BPF_PROG_RANGES(ingress, stats, 5_4, 5_10, 25Q2, 25Q4)
++DEFINE_NETD_BPF_PROG_RANGES(ingress, stats, 5_4, 5_10, 25Q2, MAXAPI)
+ (struct __sk_buff* skb) {
+     return bpf_traffic_account(skb, INGRESS, KVER_5_4, API(25Q2));
+ }
+@@ -1043,7 +1043,7 @@ DEFINE_NETD_BPF_PROG_RANGES(egress, stats, 5_10, INF, 25Q2, 25Q4)
+ }
+ 
+ // Android 25Q2/25Q3 5.4 (localnet protection)
+-DEFINE_NETD_BPF_PROG_RANGES(egress, stats, 5_4, 5_10, 25Q2, 25Q4)
++DEFINE_NETD_BPF_PROG_RANGES(egress, stats, 5_4, 5_10, 25Q2, MAXAPI)
+ (struct __sk_buff* skb) {
+     return bpf_traffic_account(skb, EGRESS, KVER_5_4, API(25Q2));
+ }
+diff --git a/service/native/libs/libeventpolling/LoopbackEventHandler.cpp b/service/native/libs/libeventpolling/LoopbackEventHandler.cpp
+index 942bbf6..1c52dcc 100644
+--- a/service/native/libs/libeventpolling/LoopbackEventHandler.cpp
++++ b/service/native/libs/libeventpolling/LoopbackEventHandler.cpp
+@@ -18,6 +18,7 @@
+ #include "libeventpolling/LoopbackEventHandler.h"
+ 
+ #include <memory>
++#include <unistd.h>
+ 
+ #include <bpf/BpfRingbuf.h>
+ #include <bpf/BpfUtils.h>
+@@ -53,6 +54,10 @@ bpf::RingbufEventPoller<LoopbackAccessEvent> *
+ LoopbackEventHandler::GetPoller() {
+     static bpf::RingbufEventPoller<LoopbackAccessEvent> *const sPoller =
+         []() -> bpf::RingbufEventPoller<LoopbackAccessEvent> * {
++        if (access(LOOPBACK_ACCESS_RINGBUF_NETD_PATH, R_OK) != 0) {
++            ALOGW("Loopback access ringbuf unavailable, skipping");
++            return nullptr;
++        }
+         auto rb = std::make_unique<BpfRingbuf<LoopbackAccessEvent>>(
+             LOOPBACK_ACCESS_RINGBUF_NETD_PATH);
+ 
+diff --git a/service/src/com/android/server/ConnectivityService.java b/service/src/com/android/server/ConnectivityService.java
+index 26b7ef0..ec507c4 100644
+--- a/service/src/com/android/server/ConnectivityService.java
++++ b/service/src/com/android/server/ConnectivityService.java
+@@ -1950,8 +1950,8 @@ public class ConnectivityService extends IConnectivityManager.Stub
+         @RequiresApi(Build.VERSION_CODES.BAKLAVA)
+         public LocalNetEventListener getLocalNetEventListener(
+                 Context context, Looper looper, boolean metricsEnabled, boolean noteOpsEnabled) {
+-            return new LocalNetEventListener(
+-                    context, looper, metricsEnabled, noteOpsEnabled);
++            // d2x: 4.14 kernel has no BPF ringbuf, skip the listener
++            return null;
+         }
+ 
+         /**

@@ -1,0 +1,3 @@
+ M common.mk
+ M sepolicy/vendor/file.te
+?? configs/thermal/pixelatoms-cpp.so

@@ -1,0 +1,16 @@
+diff --git a/configs/init/init.exynos9820.usb.rc b/configs/init/init.exynos9820.usb.rc
+index 9d2ac02..334bffa 100644
+--- a/configs/init/init.exynos9820.usb.rc
++++ b/configs/init/init.exynos9820.usb.rc
+@@ -144,8 +144,9 @@ on early-boot
+ 
+ on boot
+     write /config/usb_gadget/g1/bcdDevice 0x0414
+-    # Use USB Gadget HAL
+-    setprop sys.usb.configfs 2
++    setprop sys.usb.controller 10c00000.dwc3
++    setprop sys.usb.configfs 1
++    setprop sys.usb.config adb
+ 
+ on property:sys.usb.ffs.ready=1 && property:sys.usb.config=adb && property:sys.usb.configfs=1
+     write /config/usb_gadget/g1/idProduct 0x4EE7

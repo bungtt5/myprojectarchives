@@ -1,0 +1,12 @@
+diff --git a/libs/ui/GraphicBufferMapper.cpp b/libs/ui/GraphicBufferMapper.cpp
+index 37a94bb..ab52e62 100644
+--- a/libs/ui/GraphicBufferMapper.cpp
++++ b/libs/ui/GraphicBufferMapper.cpp
+@@ -53,6 +53,7 @@ using LockResult = GraphicBufferMapper::LockResult;
+ 
+ ANDROID_SINGLETON_STATIC_INSTANCE( GraphicBufferMapper )
+ 
++#define LEGACY_GRALLOC
+ static bool requireMapper4() {
+ #ifdef LEGACY_GRALLOC
+     return false;

@@ -1,0 +1,56 @@
+diff --git a/common.mk b/common.mk
+index 6552aa8..ad271d9 100644
+--- a/common.mk
++++ b/common.mk
+@@ -65,9 +65,6 @@ PRODUCT_PACKAGES += \
+ PRODUCT_PACKAGES += \
+     charger_res_images_vendor
+ 
+-# ConfigStore
+-PRODUCT_PACKAGES += \
+-    disable_configstore
+ 
+ # Display
+ PRODUCT_PACKAGES += \
+@@ -78,9 +75,6 @@ PRODUCT_PACKAGES += \
+ PRODUCT_PACKAGES += \
+     android.hardware.composer.hwc3-service.slsi
+ 
+-# Doze
+-PRODUCT_PACKAGES += \
+-    SamsungDoze
+ 
+ # Dynamic Partitions
+ PRODUCT_USE_DYNAMIC_PARTITIONS := true
+@@ -271,6 +265,8 @@ PRODUCT_SOONG_NAMESPACES += \
+     hardware/broadcom/libbt \
+     hardware/google/interfaces \
+     hardware/google/pixel \
++    hardware/google/pixel/power-libperfmgr \
++    hardware/google/pixel/thermal \
+     hardware/samsung \
+     hardware/samsung_slsi-linaro/exynos/cpboot_v3 \
+     hardware/samsung_slsi-linaro/exynos/libaudio/audiohal \
+@@ -296,7 +292,8 @@ PRODUCT_PACKAGES += \
+     thermal_symlinks
+ 
+ PRODUCT_COPY_FILES += \
+-    $(COMMON_PATH)/configs/thermal/thermal_info_config.json:$(TARGET_COPY_OUT_VENDOR)/etc/thermal_info_config.json
++    $(COMMON_PATH)/configs/thermal/thermal_info_config.json:$(TARGET_COPY_OUT_VENDOR)/etc/thermal_info_config.json \
++    $(COMMON_PATH)/configs/thermal/pixelatoms-cpp.so:$(TARGET_COPY_OUT_VENDOR)/lib64/pixelatoms-cpp.so
+ 
+ # Touch HAL
+ PRODUCT_PACKAGES += \
+diff --git a/sepolicy/vendor/file.te b/sepolicy/vendor/file.te
+index 40cd2c6..8df968e 100644
+--- a/sepolicy/vendor/file.te
++++ b/sepolicy/vendor/file.te
+@@ -10,7 +10,7 @@ type ssm_efs_file, file_type;
+ type proc_swappiness, fs_type, proc_type;
+ 
+ # sysfs types
+-type sysfs_block, sysfs_type, r_fs_type, fs_type;
++# (declared in system/sepolicy now) type sysfs_block, sysfs_type, r_fs_type, fs_type;
+ type sysfs_block_writable, sysfs_type, rw_fs_type, fs_type;
+ type sysfs_camera, sysfs_type, r_fs_type, fs_type;
+ type sysfs_camera_writable, sysfs_type, rw_fs_type, fs_type;

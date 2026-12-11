@@ -1,0 +1,7 @@
+ M cpboot_v3/BootDumpModap.cpp
+ M cpboot_v3/Util.cpp
+ M enn_driver/ModelConverter.cpp
+ M enn_saidl_driver/GraphGenManager.cpp
+ M enn_saidl_driver/NNAgent.cpp
+ M libhdr/srcs/hw/hdrHwDPU.cpp
+ M thermal/Thermal.cpp

@@ -1,0 +1,303 @@
+diff --git a/contexts/file_contexts_test_data b/contexts/file_contexts_test_data
+index 999976f..b4e300a 100644
+--- a/contexts/file_contexts_test_data
++++ b/contexts/file_contexts_test_data
+@@ -130,12 +130,19 @@
+ /dev/console                                                      console_device
+ /dev/cpu_variant:                                                 dev_cpu_variant
+ /dev/cpu_variant:test                                             dev_cpu_variant
++/dev/ion                                                          ion_device
+ /dev/dma_heap                                                     dmabuf_heap_device
++/dev/ion                                                          ion_device
+ /dev/dma_heap/test                                                dmabuf_heap_device
++/dev/ion                                                          ion_device
+ /dev/dma_heap/system                                              dmabuf_system_heap_device
++/dev/ion                                                          ion_device
+ /dev/dma_heap/system-uncached                                     dmabuf_system_heap_device
++/dev/ion                                                          ion_device
+ /dev/dma_heap/system-secure                                       dmabuf_system_secure_heap_device
++/dev/ion                                                          ion_device
+ /dev/dma_heap/system-secure-test                                  dmabuf_system_secure_heap_device
++/dev/ion                                                          ion_device
+ /dev/dma_heap/system-secure/test                                  dmabuf_system_secure_heap_device
+ /dev/dm-user                                                      dm_user_device
+ /dev/dm-user/test                                                 dm_user_device
+diff --git a/private/adbd.te b/private/adbd.te
+index 85ac0b5..f4e74ef 100644
+--- a/private/adbd.te
++++ b/private/adbd.te
+@@ -245,3 +245,6 @@ allow adbd cgroup_v2:file read;
+ 
+ # Allow adbd to receive UDS timeout
+ get_prop(adbd, adb_timeout_prop)
++
++# Restore ion_device access for legacy ION/Gralloc2
++allow adbd ion_device:chr_file rw_file_perms;
+diff --git a/private/app.te b/private/app.te
+index a8a3c04..3882e19 100644
+--- a/private/app.te
++++ b/private/app.te
+@@ -901,3 +901,6 @@ neverallow { appdomain -traceur_app -platform_app_all -system_app -shell } trace
+ 
+ # Apps only need to use the dma-buf ioctls on wrapfds, and no other ioctls.
+ neverallowxperm appdomain system_server_wrapfd:anon_inode ioctl ~{ dma_buf_ioctls };
++
++# Restore ion_device access for legacy ION/Gralloc2
++allow { appdomain -isolated_app_all } ion_device:chr_file r_file_perms;
+diff --git a/private/bootanim.te b/private/bootanim.te
+index 419b28c..55aa177 100644
+--- a/private/bootanim.te
++++ b/private/bootanim.te
+@@ -61,3 +61,6 @@ allow bootanim system_file:dir r_dir_perms;
+ 
+ # Allow bootanim to send information to statsd socket.
+ unix_socket_send(bootanim, statsdw, statsd)
++
++# Restore ion_device access for legacy ION/Gralloc2
++allow bootanim ion_device:chr_file rw_file_perms;
+diff --git a/private/cameraserver.te b/private/cameraserver.te
+index 21e9519..a8ee8bb 100644
+--- a/private/cameraserver.te
++++ b/private/cameraserver.te
+@@ -88,3 +88,6 @@ neverallow cameraserver { file_type fs_type }:file execute_no_trans;
+ # https://android-developers.googleblog.com/2016/05/hardening-media-stack.html
+ neverallow cameraserver domain:{ udp_socket rawip_socket } *;
+ neverallow cameraserver { domain userdebug_or_eng(`-su') }:tcp_socket *;
++
++# Restore ion_device access for legacy ION/Gralloc2
++allow cameraserver ion_device:chr_file rw_file_perms;
+diff --git a/private/dumpstate.te b/private/dumpstate.te
+index ff88fe9..e8c3c11 100644
+--- a/private/dumpstate.te
++++ b/private/dumpstate.te
+@@ -652,3 +652,6 @@ neverallow {
+   -init
+   -vold_prepare_subdirs
+ } apex_uwb_data_file:file no_rw_file_perms;
++
++# Restore ion_device access for legacy ION/Gralloc2
++allow dumpstate ion_device:chr_file r_file_perms;
+diff --git a/private/file_contexts b/private/file_contexts
+index 56977a1..911579b 100644
+--- a/private/file_contexts
++++ b/private/file_contexts
+@@ -115,6 +115,7 @@
+ /dev/bus/usb(.*)?       u:object_r:usb_device:s0
+ /dev/console		u:object_r:console_device:s0
+ /dev/cpu_variant:.*     u:object_r:dev_cpu_variant:s0
++/dev/ion		u:object_r:ion_device:s0
+ /dev/dma_heap(/.*)?     u:object_r:dmabuf_heap_device:s0
+ /dev/dma_heap/system    u:object_r:dmabuf_system_heap_device:s0
+ /dev/dma_heap/system-uncached    u:object_r:dmabuf_system_heap_device:s0
+diff --git a/private/gpuservice.te b/private/gpuservice.te
+index 0b7e503..c3d936d 100644
+--- a/private/gpuservice.te
++++ b/private/gpuservice.te
+@@ -69,3 +69,6 @@ allow gpuservice permission_service:service_manager find;
+ 
+ # Only uncomment below line when in development
+ # userdebug_or_eng(`permissive gpuservice;')
++
++# Restore ion_device access for legacy ION/Gralloc2
++allow gpuservice ion_device:chr_file r_file_perms;
+diff --git a/private/hal_audio.te b/private/hal_audio.te
+index 97bab60..7f052f1 100644
+--- a/private/hal_audio.te
++++ b/private/hal_audio.te
+@@ -43,3 +43,6 @@ neverallow { halserverdomain -hal_audio_server -hal_omx_server } audio_device:ch
+ get_prop(hal_audio, audio_config_prop)
+ get_prop(hal_audio, bluetooth_a2dp_offload_prop)
+ get_prop(hal_audio, bluetooth_audio_hal_prop)
++
++# Restore ion_device access for legacy ION/Gralloc2
++allow hal_audio ion_device:chr_file r_file_perms;
+diff --git a/private/hal_camera.te b/private/hal_camera.te
+index ea8d30f..20b9bb2 100644
+--- a/private/hal_camera.te
++++ b/private/hal_camera.te
+@@ -39,3 +39,6 @@ neverallow hal_camera_server { domain userdebug_or_eng(`-su') }:{ tcp_socket udp
+ 
+ # Only camera HAL may directly access the camera hardware
+ neverallow { halserverdomain -hal_camera_server } camera_device:chr_file *;
++
++# Restore ion_device access for legacy ION/Gralloc2
++allow hal_camera ion_device:chr_file rw_file_perms;
+diff --git a/private/hal_codec2.te b/private/hal_codec2.te
+index 63dcadc..696edc9 100644
+--- a/private/hal_codec2.te
++++ b/private/hal_codec2.te
+@@ -27,3 +27,9 @@ allow { hal_codec2_client -isolated_app_all } surfaceflinger_service:service_man
+ allow hal_codec2_server su:fifo_file read;
+ allow hal_codec2_server hal_codec2_client:fifo_file read;
+ allow hal_codec2_server { appdomain -isolated_app_all }:fifo_file read;
++
++# Restore ion_device access for legacy ION/Gralloc2
++allow hal_codec2_server ion_device:chr_file r_file_perms;
++
++# Restore ion_device access for legacy ION/Gralloc2
++allow hal_codec2_client ion_device:chr_file r_file_perms;
+diff --git a/private/hal_drm.te b/private/hal_drm.te
+index d08abe1..9e2350a 100644
+--- a/private/hal_drm.te
++++ b/private/hal_drm.te
+@@ -66,3 +66,6 @@ neverallow hal_drm_server { file_type fs_type }:file execute_no_trans;
+ 
+ # do not allow privileged socket ioctl commands
+ neverallowxperm hal_drm_server domain:{ rawip_socket tcp_socket udp_socket } ioctl priv_sock_ioctls;
++
++# Restore ion_device access for legacy ION/Gralloc2
++allow hal_drm ion_device:chr_file rw_file_perms;
+diff --git a/private/hal_face.te b/private/hal_face.te
+index 068c26b..d7880b4 100644
+--- a/private/hal_face.te
++++ b/private/hal_face.te
+@@ -10,3 +10,6 @@ binder_use(hal_face_server)
+ # Allow read/write access to the face template directory.
+ allow {hal_face -coredomain} face_vendor_data_file:file create_file_perms;
+ allow {hal_face -coredomain} face_vendor_data_file:dir rw_dir_perms;
++
++# Restore ion_device access for legacy ION/Gralloc2
++allow hal_face ion_device:chr_file r_file_perms;
+diff --git a/private/hal_fingerprint.te b/private/hal_fingerprint.te
+index 07a0a65..712a493 100644
+--- a/private/hal_fingerprint.te
++++ b/private/hal_fingerprint.te
+@@ -15,3 +15,6 @@ r_dir_file(hal_fingerprint, cgroup_v2)
+ r_dir_file({hal_fingerprint -coredomain}, sysfs)
+ 
+ 
++
++# Restore ion_device access for legacy ION/Gralloc2
++allow hal_fingerprint ion_device:chr_file r_file_perms;
+diff --git a/private/hal_gatekeeper.te b/private/hal_gatekeeper.te
+index 8fa931b..9f2b21f 100644
+--- a/private/hal_gatekeeper.te
++++ b/private/hal_gatekeeper.te
+@@ -6,3 +6,6 @@ binder_call(hal_gatekeeper_server, servicemanager)
+ 
+ # TEE access.
+ allow hal_gatekeeper tee_device:chr_file rw_file_perms;
++
++# Restore ion_device access for legacy ION/Gralloc2
++allow hal_gatekeeper ion_device:chr_file r_file_perms;
+diff --git a/private/hal_graphics_allocator.te b/private/hal_graphics_allocator.te
+index 72a3a97..fde8ae4 100644
+--- a/private/hal_graphics_allocator.te
++++ b/private/hal_graphics_allocator.te
+@@ -19,3 +19,6 @@ allow hal_graphics_allocator self:global_capability_class_set sys_nice;
+ hal_attribute_service(hal_graphics_allocator, hal_graphics_allocator_service)
+ binder_call(hal_graphics_allocator_server, servicemanager)
+ binder_call(hal_graphics_allocator_client, servicemanager)
++
++# Restore ion_device access for legacy ION/Gralloc2
++allow hal_graphics_allocator ion_device:chr_file r_file_perms;
+diff --git a/private/hal_graphics_composer.te b/private/hal_graphics_composer.te
+index 8fb31ad..0ef9538 100644
+--- a/private/hal_graphics_composer.te
++++ b/private/hal_graphics_composer.te
+@@ -35,3 +35,6 @@ binder_call(hal_graphics_composer_client, servicemanager)
+ binder_call(hal_graphics_composer_server, servicemanager)
+ 
+ hal_attribute_service(hal_graphics_composer, hal_graphics_composer_service)
++
++# Restore ion_device access for legacy ION/Gralloc2
++allow hal_graphics_composer ion_device:chr_file r_file_perms;
+diff --git a/private/hal_keymaster.te b/private/hal_keymaster.te
+index 51c218f..62395d7 100644
+--- a/private/hal_keymaster.te
++++ b/private/hal_keymaster.te
+@@ -4,3 +4,6 @@ binder_call(hal_keymaster_client, hal_keymaster_server)
+ hal_attribute_hwservice(hal_keymaster, hal_keymaster_hwservice)
+ 
+ allow hal_keymaster tee_device:chr_file rw_file_perms;
++
++# Restore ion_device access for legacy ION/Gralloc2
++allow hal_keymaster ion_device:chr_file r_file_perms;
+diff --git a/private/hal_neuralnetworks.te b/private/hal_neuralnetworks.te
+index b0cd0a9..0244bb1 100644
+--- a/private/hal_neuralnetworks.te
++++ b/private/hal_neuralnetworks.te
+@@ -43,3 +43,6 @@ binder_call(hal_neuralnetworks_server, servicemanager)
+ binder_use(hal_neuralnetworks_server)
+ 
+ allow hal_neuralnetworks_server dumpstate:fifo_file write;
++
++# Restore ion_device access for legacy ION/Gralloc2
++allow hal_neuralnetworks_server ion_device:chr_file r_file_perms;
+diff --git a/private/hal_omx.te b/private/hal_omx.te
+index 4a2df08..5f98fbd 100644
+--- a/private/hal_omx.te
++++ b/private/hal_omx.te
+@@ -47,3 +47,6 @@ neverallow hal_omx_server { file_type fs_type }:file execute_no_trans;
+ # https://android-developers.googleblog.com/2016/05/hardening-media-stack.html
+ neverallow hal_omx_server domain:{ udp_socket rawip_socket } *;
+ neverallow hal_omx_server { domain userdebug_or_eng(`-su') }:tcp_socket *;
++
++# Restore ion_device access for legacy ION/Gralloc2
++allow hal_omx_server ion_device:chr_file rw_file_perms;
+diff --git a/private/mediaserver.te b/private/mediaserver.te
+index b08b65e..b2738ad 100644
+--- a/private/mediaserver.te
++++ b/private/mediaserver.te
+@@ -196,3 +196,6 @@ neverallow mediaserver { file_type fs_type }:file execute_no_trans;
+ 
+ # do not allow privileged socket ioctl commands
+ neverallowxperm mediaserver domain:{ rawip_socket tcp_socket udp_socket } ioctl priv_sock_ioctls;
++
++# Restore ion_device access for legacy ION/Gralloc2
++allow mediaserver ion_device:chr_file r_file_perms;
+diff --git a/private/rs.te b/private/rs.te
+index 77e63d3..b7ccf6f 100644
+--- a/private/rs.te
++++ b/private/rs.te
+@@ -43,3 +43,6 @@ neverallow rs { domain -crash_dump }:process { dyntransition transition };
+ neverallow rs app_data_file_type:file_class_set ~r_file_perms;
+ # rs should never use network sockets
+ neverallow rs *:network_socket_class_set *;
++
++# Restore ion_device access for legacy ION/Gralloc2
++allow rs ion_device:chr_file r_file_perms;
+diff --git a/private/shell.te b/private/shell.te
+index 5d3cabc..68724c8 100644
+--- a/private/shell.te
++++ b/private/shell.te
+@@ -676,3 +676,6 @@ neverallow { domain -shell } shell_data_file:file no_x_file_perms;
+ 
+ # Allow shell to set adbd connect timeout for UDS
+ set_prop(shell, adb_timeout_prop)
++
++# Restore ion_device access for legacy ION/Gralloc2
++allow shell ion_device:chr_file rw_file_perms;
+diff --git a/private/surfaceflinger.te b/private/surfaceflinger.te
+index 3ddad9e..07fae4b 100644
+--- a/private/surfaceflinger.te
++++ b/private/surfaceflinger.te
+@@ -176,3 +176,6 @@ neverallow surfaceflinger { sdcard_type fuse }:file rw_file_perms;
+ 
+ # b/68864350
+ dontaudit surfaceflinger unlabeled:dir search;
++
++# Restore ion_device access for legacy ION/Gralloc2
++allow surfaceflinger ion_device:chr_file r_file_perms;
+diff --git a/private/system_server.te b/private/system_server.te
+index 355e5b9..8ab06c5 100644
+--- a/private/system_server.te
++++ b/private/system_server.te
+@@ -1921,3 +1921,6 @@ set_prop(system_server, thermal_profile_prop)
+ # wrapfd device node and the wrapfds.
+ neverallowxperm system_server wrapfd_device:chr_file ioctl ~{ WRAPFD_DEV_IOC_WRAP };
+ neverallowxperm system_server system_server_wrapfd:anon_inode ioctl ~{ dma_buf_ioctls wrapfd_ioctls };
++
++# Restore ion_device access for legacy ION/Gralloc2
++allow system_server ion_device:chr_file r_file_perms;
+diff --git a/private/zygote.te b/private/zygote.te
+index 197198c..7e13838 100644
+--- a/private/zygote.te
++++ b/private/zygote.te
+@@ -312,3 +312,6 @@ neverallow zygote {
+ 
+ # Zygote should not be able to access app private data.
+ neverallow zygote app_data_file_type:dir ~getattr;
++
++# Restore ion_device access for legacy ION/Gralloc2
++allow zygote ion_device:chr_file r_file_perms;

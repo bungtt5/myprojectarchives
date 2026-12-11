@@ -1,0 +1,30 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<manifest>
+  <remote name="los" fetch="https://github.com" />
+  <remote name="muppets" fetch="https://github.com" />
+
+  <!-- Avoid nested path conflict inside hardware/samsung -->
+  <remove-project name="platform/hardware/samsung/nfc" />
+
+  <!-- Device trees -->
+  <project name="LineageOS/android_device_samsung_d2x" path="device/samsung/d2x" remote="los" revision="lineage-24.0" />
+  <project name="LineageOS/android_device_samsung_exynos9820-common" path="device/samsung/exynos9820-common" remote="los" revision="lineage-24.0" />
+  <project name="LineageOS/android_device_samsung_slsi_sepolicy" path="device/samsung_slsi/sepolicy" remote="los" revision="lineage-24.0" />
+
+  <!-- Kernel -->
+  <project name="LineageOS/android_kernel_samsung_exynos9820" path="kernel/samsung/exynos9820" remote="los" revision="lineage-24.0" />
+
+  <!-- Hardware -->
+  <project name="LineageOS/android_hardware_samsung" path="hardware/samsung" remote="los" revision="lineage-24.0" />
+  <project name="LineageOS/android_hardware_samsung_slsi_nfc" path="hardware/samsung_slsi/nfc" remote="los" revision="lineage-24.0" />
+  <project name="LineageOS/android_hardware_samsung_slsi-linaro_config" path="hardware/samsung_slsi-linaro/config" remote="los" revision="lineage-24.0" />
+  <project name="LineageOS/android_hardware_samsung_slsi-linaro_exynos" path="hardware/samsung_slsi-linaro/exynos" remote="los" revision="lineage-24.0" />
+  <project name="LineageOS/android_hardware_samsung_slsi-linaro_exynos5" path="hardware/samsung_slsi-linaro/exynos5" remote="los" revision="lineage-24.0" />
+  <project name="LineageOS/android_hardware_samsung_slsi-linaro_graphics" path="hardware/samsung_slsi-linaro/graphics" remote="los" revision="lineage-24.0" />
+  <project name="LineageOS/android_hardware_samsung_slsi-linaro_interfaces" path="hardware/samsung_slsi-linaro/interfaces" remote="los" revision="lineage-24.0" />
+  <project name="LineageOS/android_hardware_samsung_slsi-linaro_openmax" path="hardware/samsung_slsi-linaro/openmax" remote="los" revision="lineage-24.0" />
+
+  <!-- Vendor blobs -->
+  <project name="TheMuppets/proprietary_vendor_samsung_d2x" path="vendor/samsung/d2x" remote="muppets" revision="lineage-23.2" />
+  <project name="TheMuppets/proprietary_vendor_samsung_exynos9820-common" path="vendor/samsung/exynos9820-common" remote="muppets" revision="lineage-23.2" />
+</manifest>
