@@ -1,2 +1,0 @@
- M AndroidProducts.mk
-RM lineage_d2x.mk -> custom_d2x.mk
